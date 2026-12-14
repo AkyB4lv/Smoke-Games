@@ -253,7 +253,7 @@ async function initAuth0() {
     domain: AUTH0_CONFIG.domain,
     clientId: AUTH0_CONFIG.clientId,
     authorizationParams: {
-      redirect_uri: window.location.origin + "/"
+      redirect_uri: window.location.origin + window.location.pathname
     }
   });
 
@@ -296,7 +296,7 @@ async function initAuth0() {
   );
   logoutBtn.addEventListener("click", () =>
     auth0Client.logout({
-      logoutParams: { returnTo: window.location.origin + "/" }
+      logoutParams: { returnTo: window.location.origin + window.location.pathname }
     })
   );
 }
