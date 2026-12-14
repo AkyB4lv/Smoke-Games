@@ -222,16 +222,17 @@ document.getElementById("resetFiltersBtn").addEventListener("click", () => {
   renderCatalog();
 });
 
-// Auth0 Configuration — replace with your own Domain and Client ID from https://manage.auth0.com/
+// Auth0 Configuration
 const AUTH0_CONFIG = {
-  domain: "YOUR_AUTH0_DOMAIN.us.auth0.com",
-  clientId: "YOUR_AUTH0_CLIENT_ID"
+  domain: "smoke-games.eu.auth0.com",
+  clientId: "bGfZUmyEfRmJpPe4BdXlR0GWDO2iKSxT"
 };
 
 let auth0Client = null;
 
 async function initAuth0() {
   const loginBtn = document.getElementById("loginBtn");
+  const signupBtn = document.getElementById("signupBtn");
   const logoutBtn = document.getElementById("logoutBtn");
   const userProfile = document.getElementById("userProfile");
   const userAvatar = document.getElementById("userAvatar");
@@ -252,9 +253,16 @@ async function initAuth0() {
     domain: AUTH0_CONFIG.domain,
     clientId: AUTH0_CONFIG.clientId,
     authorizationParams: {
-      redirect_uri: window.location.origin + window.location.pathname
+      redirect_uri: window.location.origin + "/"
     }
   });
+
+  if (window.location.search.includes("error=")) {
+    const params = new URLSearchParams(window.location.search);
+    console.error("Auth0 error:", params.get("error"), params.get("error_description"));
+    window.history.replaceState({}, document.title, window.location.pathname);
+    return;
+  }
 
   if (window.location.search.includes("code=") && window.location.search.includes("state=")) {
     await auth0Client.handleRedirectCallback();
@@ -265,6 +273,7 @@ async function initAuth0() {
   if (isAuthenticated) {
     const user = await auth0Client.getUser();
     loginBtn.hidden = true;
+    signupBtn.hidden = true;
     userProfile.hidden = false;
     userName.textContent = user.name || user.email || "Player";
     if (user.picture) {
@@ -275,13 +284,19 @@ async function initAuth0() {
     }
   } else {
     loginBtn.hidden = false;
+    signupBtn.hidden = false;
     userProfile.hidden = true;
   }
 
   loginBtn.addEventListener("click", () => auth0Client.loginWithRedirect());
+  signupBtn.addEventListener("click", () =>
+    auth0Client.loginWithRedirect({
+      authorizationParams: { screen_hint: "signup" }
+    })
+  );
   logoutBtn.addEventListener("click", () =>
     auth0Client.logout({
-      logoutParams: { returnTo: window.location.origin + window.location.pathname }
+      logoutParams: { returnTo: window.location.origin + "/" }
     })
   );
 }

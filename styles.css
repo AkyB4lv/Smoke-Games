@@ -124,6 +124,7 @@ body {
 }
 
 .btn-login,
+.btn-signup,
 .btn-logout {
   font-family: inherit;
   font-size: 0.85rem;
@@ -132,6 +133,16 @@ body {
   border-radius: 6px;
   cursor: pointer;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.btn-signup {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+.btn-signup:hover {
+  background: var(--accent-soft);
 }
 
 .btn-login {
